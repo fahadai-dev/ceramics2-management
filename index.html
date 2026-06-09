@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI দোকান — User Access System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0a0f1e;color:#e2e8f0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+
+/* LOGIN SCREEN */
+.login-screen{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0f1e}
+.login-box{background:#0d1424;border:1px solid #1a2540;border-radius:20px;padding:36px;width:360px;text-align:center}
+.login-logo{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px}
+.login-title{font-size:20px;font-weight:700;color:#f1f5f9;margin-bottom:4px}
+.login-sub{font-size:13px;color:#64748b;margin-bottom:28px}
+.login-field{margin-bottom:14px;text-align:left}
+.login-label{font-size:12px;color:#64748b;margin-bottom:5px;display:block}
+.login-input{width:100%;background:#1a2540;border:1px solid #243056;border-radius:10px;color:#e2e8f0;font-size:14px;padding:11px 14px;outline:none}
+.login-input:focus{border-color:#f59e0b}
+.login-btn{width:100%;padding:12px;background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px}
+.login-btn:hover{opacity:.9}
+.login-err{background:#450a0a;border:1px solid #991b1b;color:#f87171;border-radius:8px;padding:10px;font-size:13px;margin-bottom:12px;display:none}
+.role-badges{display:flex;gap:8px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.rbadge{font-size:11px;padding:4px 10px;border-radius:16px;cursor:pointer;border:1px solid #243056;color:#64748b;background:#1a2540}
+.rbadge:hover{border-color:#f59e0b;color:#fbbf24}
+.demo-hint{font-size:11px;color:#475569;margin-top:16px;line-height:1.8}
+
+/* DASHBOARD */
+.dashboard{display:none;width:100%;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:230px;background:#0d1424;border-right:1px solid #1a2540;display:flex;flex-direction:column;flex-shrink:0}
+.sb-top{padding:16px;border-bottom:1px solid #1a2540}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sb-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:18px}
+.sb-title{font-size:13px;font-weight:700;color:#f1f5f9}
+.sb-sub{font-size:10px;color:#64748b}
+.user-card{background:#1a2540;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.user-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.ua-owner{background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff}
+.ua-manager{background:linear-gradient(135deg,#0891b2,#6366f1);color:#fff}
+.ua-sales{background:linear-gradient(135deg,#10b981,#0891b2);color:#fff}
+.user-name{font-size:13px;font-weight:600;color:#e2e8f0}
+.user-role{font-size:10px;color:#64748b;margin-top:1px}
+.role-badge-small{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:3px;display:inline-block}
+.rb-owner{background:#431407;color:#fbbf24}
+.rb-manager{background:#0c2d4a;color:#38bdf8}
+.rb-sales{background:#052e16;color:#4ade80}
+.nav{flex:1;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:13px;color:#94a3b8;cursor:pointer;border-left:3px solid transparent;transition:all .2s}
+.nav-item:hover{background:#1a2540;color:#e2e8f0}
+.nav-item.on{background:#1a2540;color:#f59e0b;border-left:3px solid #f59e0b}
+.nav-item.locked{opacity:.4;cursor:not-allowed}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.logout-btn{margin:10px;background:#1a2540;border:1px solid #243056;color:#94a3b8;padding:9px;border-radius:8px;cursor:pointer;font-size:12px;text-align:center}
+.logout-btn:hover{color:#f87171;border-color:#f87171}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto}
+.topbar{background:#0d1424;border-bottom:1px solid #1a2540;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.tb-left{font-size:13px;color:#64748b}
+.tb-left b{color:#f59e0b}
+.content{padding:20px}
+.pane{display:none}
+.pane.on{display:block}
+
+/* OVERVIEW */
+.page-title{font-size:20px;font-weight:700;color:#e2e8f0;margin-bottom:4px}
+.page-sub{font-size:12px;color:#475569;margin-bottom:18px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:20px}
+.met{background:#0d1424;border:1px solid #1a2540;border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+.met-v{font-size:22px;font-weight:700;color:#fbbf24;margin-bottom:2px}
+.met-l{font-size:11px;color:#64748b}
+.tbl-wrap{background:#0d1424;border:1px solid #1a2540;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.rtable{width:100%;border-collapse:collapse}
+.rtable th{background:#111827;font-size:10px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.06em;padding:9px 12px;text-align:left}
+.rtable td{padding:9px 12px;border-top:1px solid #1a2540;font-size:13px}
+
+/* USER MANAGEMENT */
+.section-title{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.user-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.ucard{background:#0d1424;border:1px solid #1a2540;border-radius:12px;padding:16px;position:relative}
+.ucard-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ucard-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.ucard-name{font-size:14px;font-weight:600;color:#e2e8f0}
+.ucard-role{font-size:11px;color:#64748b;margin-top:2px}
+.ucard-pin{font-size:12px;color:#475569;margin-bottom:10px;background:#1a2540;border-radius:6px;padding:5px 10px;display:flex;justify-content:space-between}
+.perm-list{font-size:11px;line-height:2}
+.perm-yes{color:#4ade80}
+.perm-no{color:#475569}
+.ucard-actions{display:flex;gap:6px;margin-top:12px}
+.kick-btn{flex:1;background:#450a0a;border:1px solid #991b1b;color:#f87171;font-size:11px;padding:6px;border-radius:7px;cursor:pointer}
+.kick-btn:hover{background:#7f1d1d}
+.reset-btn{flex:1;background:#1a2540;border:1px solid #243056;color:#94a3b8;font-size:11px;padding:6px;border-radius:7px;cursor:pointer}
+.reset-btn:hover{color:#38bdf8;border-color:#0891b2}
+.owner-crown{position:absolute;top:10px;right:10px;font-size:16px}
+.slot-card{background:#0d1424;border:2px dashed #243056;border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:160px;cursor:pointer;transition:all .2s}
+.slot-card:hover{border-color:#f59e0b}
+.slot-plus{font-size:28px;color:#243056;margin-bottom:6px}
+.slot-text{font-size:12px;color:#475569;text-align:center}
+.limit-bar{background:#1a2540;border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.limit-text{font-size:13px;color:#94a3b8}
+.limit-val{font-size:13px;font-weight:600;color:#fbbf24}
+.limit-track{width:100px;height:6px;background:#243056;border-radius:3px;overflow:hidden}
+.limit-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:3px;transition:width .3s}
+
+/* ADD USER MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.on{display:flex}
+.modal-box{background:#0d1424;border:1px solid #243056;border-radius:16px;padding:24px;width:380px}
+.modal-title{font-size:15px;font-weight:700;color:#e2e8f0;margin-bottom:16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:#64748b;margin-bottom:4px}
+.field input,.field select{width:100%;background:#1a2540;border:1px solid #243056;border-radius:8px;color:#e2e8f0;font-size:13px;padding:9px 12px;outline:none}
+.field input:focus,.field select:focus{border-color:#f59e0b}
+.pin-display{background:#1a2540;border-radius:8px;padding:12px;text-align:center;margin-bottom:12px}
+.pin-label{font-size:11px;color:#64748b;margin-bottom:4px}
+.pin-value{font-size:28px;font-weight:700;color:#fbbf24;letter-spacing:6px}
+.modal-btns{display:flex;gap:8px}
+.modal-ok{flex:1;background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:600;padding:10px;cursor:pointer}
+.modal-cancel{flex:1;background:#1a2540;border:1px solid #243056;border-radius:8px;color:#94a3b8;font-size:13px;padding:10px;cursor:pointer}
+
+/* ACCESS DENIED */
+.access-denied{text-align:center;padding:40px 20px}
+.ad-icon{font-size:48px;margin-bottom:12px}
+.ad-title{font-size:18px;font-weight:700;color:#f87171;margin-bottom:6px}
+.ad-sub{font-size:13px;color:#64748b}
+
+/* TOAST */
+.toast{display:none;position:fixed;bottom:24px;right:24px;background:#052e16;border:1px solid #166534;color:#4ade80;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:500;z-index:200}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">🏪</div>
+    <div class="login-title">AI দোকান ম্যানেজার</div>
+    <div class="login-sub">আপনার PIN দিয়ে প্রবেশ করুন</div>
+    <div class="login-err" id="loginErr">❌ ভুল PIN। আবার চেষ্টা করুন।</div>
+    <div class="login-field">
+      <label class="login-label">দোকানের নাম</label>
+      <input class="login-input" value="করিম টাইলস এন্ড সিরামিক্স" readonly/>
+    </div>
+    <div class="login-field">
+      <label class="login-label">আপনার PIN (৬ সংখ্যা)</label>
+      <input class="login-input" type="password" id="pinInput" maxlength="6" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">প্রবেশ করুন</button>
+    <div class="demo-hint">
+      <b style="color:#64748b">ডেমো PIN:</b><br>
+      মালিক (Owner): <b style="color:#fbbf24">111111</b><br>
+      ম্যানেজার: <b style="color:#38bdf8">222222</b><br>
+      সেলসম্যান: <b style="color:#4ade80">333333</b>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-top">
+        <div class="sb-brand">
+          <div class="sb-logo">🏪</div>
+          <div><div class="sb-title">AI দোকান</div><div class="sb-sub">Manager v1.0</div></div>
+        </div>
+        <div class="user-card">
+          <div class="user-avatar" id="sbAvatar">?</div>
+          <div>
+            <div class="user-name" id="sbName">লোড হচ্ছে...</div>
+            <div class="user-role" id="sbRole"></div>
+            <span class="role-badge-small" id="sbBadge"></span>
+          </div>
+        </div>
+      </div>
+      <nav class="nav" id="navMenu"></nav>
+      <div class="logout-btn" onclick="doLogout()">🚪 লগআউট</div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div class="tb-left">করিম টাইলস এন্ড সিরামিক্স &nbsp;|&nbsp; <b id="liveTime"></b></div>
+        <div style="font-size:12px;color:#64748b">লগইন: <span id="topUserName" style="color:#fbbf24"></span></div>
+      </div>
+      <div class="content">
+
+        <!-- OVERVIEW -->
+        <div class="pane" id="pane-overview">
+          <div class="page-title">আজকের Overview</div>
+          <div class="page-sub" id="overviewSub"></div>
+          <div class="metrics">
+            <div class="met"><div class="met-v">৳৪২,৫০০</div><div class="met-l">আজকের বিক্রি</div></div>
+            <div class="met"><div class="met-v">৳৮,৪০০</div><div class="met-l">আজকের লাভ</div></div>
+            <div class="met"><div class="met-v">১৮টি</div><div class="met-l">লেনদেন</div></div>
+            <div class="met"><div class="met-v" style="color:#f87171">৩</div><div class="met-l">কম স্টক</div></div>
+          </div>
+          <div style="font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:10px">আজকের বিক্রি</div>
+          <div class="tbl-wrap">
+            <table class="rtable">
+              <thead><tr><th>পণ্য</th><th>পরিমাণ</th><th>মোট</th><th>সময়</th></tr></thead>
+              <tbody>
+                <tr><td style="color:#e2e8f0;font-weight:500">Mosaic Tile 20x20</td><td style="color:#94a3b8">50 বক্স</td><td style="color:#4ade80;font-weight:600">৳৮,৫০০</td><td style="color:#475569">09:15</td></tr>
+                <tr><td style="color:#e2e8f0;font-weight:500">Floor Tile 60x60</td><td style="color:#94a3b8">30 বক্স</td><td style="color:#4ade80;font-weight:600">৳১২,০০০</td><td style="color:#475569">10:30</td></tr>
+                <tr><td style="color:#e2e8f0;font-weight:500">Wall Tile 30x45</td><td style="color:#94a3b8">40 বক্স</td><td style="color:#4ade80;font-weight:600">৳৯,২০০</td><td style="color:#475569">11:45</td></tr>
+                <tr><td style="color:#e2e8f0;font-weight:500">Granite Tile 80x80</td><td style="color:#94a3b8">15 বক্স</td><td style="color:#4ade80;font-weight:600">৳১২,৮০০</td><td style="color:#475569">14:20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- USER MANAGEMENT (OWNER ONLY) -->
+        <div class="pane" id="pane-users">
+          <div class="page-title">👥 User ম্যানেজমেন্ট</div>
+          <div class="page-sub">কর্মচারী যোগ করুন, বাদ দিন, PIN রিসেট করুন</div>
+          <div class="limit-bar">
+            <div class="limit-text">ব্যবহৃত স্লট</div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="limit-track"><div class="limit-fill" id="slotFill" style="width:75%"></div></div>
+              <div class="limit-val" id="slotCount">৩/৪</div>
+            </div>
+          </div>
+          <div class="user-grid" id="userGrid"></div>
+          <div id="addSlotArea"></div>
+        </div>
+
+        <!-- SELL ENTRY -->
+        <div class="pane" id="pane-sell">
+          <div class="page-title">💰 বিক্রি এন্ট্রি</div>
+          <div class="page-sub" id="sellSub"></div>
+          <div style="background:#0d1424;border:1px solid #1a2540;border-radius:12px;padding:16px;margin-bottom:14px">
+            <div style="font-size:13px;color:#64748b;margin-bottom:12px">পণ্য খুঁজুন ও বিক্রি যোগ করুন</div>
+            <input style="width:100%;background:#1a2540;border:1px solid #243056;border-radius:8px;color:#e2e8f0;font-size:13px;padding:9px 12px;outline:none" placeholder="পণ্যের নাম লিখুন..."/>
+            <div style="margin-top:12px;font-size:12px;color:#475569;text-align:center">(ডেমো — বিক্রি এন্ট্রি ফর্ম এখানে থাকবে)</div>
+          </div>
+        </div>
+
+        <!-- STOCK (MANAGER+) -->
+        <div class="pane" id="pane-stock">
+          <div class="page-title">📦 স্টক দেখুন</div>
+          <div class="tbl-wrap">
+            <table class="rtable">
+              <thead><tr><th>পণ্য</th><th>স্টক</th><th>মিনিমাম</th><th>অবস্থা</th></tr></thead>
+              <tbody>
+                <tr><td style="color:#e2e8f0">Mosaic Tile 20x20</td><td style="color:#f87171;font-weight:600">44 বক্স</td><td style="color:#64748b">100</td><td><span style="background:#450a0a;color:#f87171;font-size:10px;padding:2px 7px;border-radius:4px">কম</span></td></tr>
+                <tr><td style="color:#e2e8f0">Floor Tile 60x60</td><td style="color:#4ade80;font-weight:600">280 বক্স</td><td style="color:#64748b">50</td><td><span style="background:#052e16;color:#4ade80;font-size:10px;padding:2px 7px;border-radius:4px">ঠিক আছে</span></td></tr>
+                <tr><td style="color:#e2e8f0">Wall Tile 30x45</td><td style="color:#f87171;font-weight:600">35 বক্স</td><td style="color:#64748b">80</td><td><span style="background:#450a0a;color:#f87171;font-size:10px;padding:2px 7px;border-radius:4px">কম</span></td></tr>
+                <tr><td style="color:#e2e8f0">Granite Tile 80x80</td><td style="color:#4ade80;font-weight:600">120 বক্স</td><td style="color:#64748b">40</td><td><span style="background:#052e16;color:#4ade80;font-size:10px;padding:2px 7px;border-radius:4px">ঠিক আছে</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORT (OWNER ONLY) -->
+        <div class="pane" id="pane-report">
+          <div class="page-title">📊 রিপোর্ট ও বিশ্লেষণ</div>
+          <div class="page-sub">মালিক ছাড়া কেউ এই পেজ দেখতে পাবে না</div>
+          <div class="metrics">
+            <div class="met"><div class="met-v">৳৮,৬৪,০০০</div><div class="met-l">এই মাসের বিক্রি</div></div>
+            <div class="met"><div class="met-v">৳১,৭২,৮০০</div><div class="met-l">এই মাসের লাভ</div></div>
+            <div class="met"><div class="met-v" style="color:#4ade80">৪৮৬</div><div class="met-l">মোট লেনদেন</div></div>
+          </div>
+          <div style="background:#1a2540;border-radius:10px;padding:14px;font-size:13px;color:#94a3b8;line-height:2">
+            <div style="color:#fbbf24;font-weight:600;margin-bottom:8px">📋 কর্মচারী পারফরম্যান্স:</div>
+            <div>রহিম (ম্যানেজার) — ৩২০টি বিক্রি এন্ট্রি</div>
+            <div>করিম (সেলসম্যান) — ১৬৬টি বিক্রি এন্ট্রি</div>
+          </div>
+        </div>
+
+        <!-- ACCESS DENIED -->
+        <div class="pane" id="pane-denied">
+          <div class="access-denied">
+            <div class="ad-icon">🔒</div>
+            <div class="ad-title">এই পেজ দেখার অনুমতি নেই</div>
+            <div class="ad-sub">শুধুমাত্র মালিক এই পেজ দেখতে পারবেন</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-box">
+    <div class="modal-title">➕ নতুন কর্মচারী যোগ করুন</div>
+    <div class="field">
+      <label>নাম</label>
+      <input type="text" id="newName" placeholder="কর্মচারীর নাম"/>
+    </div>
+    <div class="field">
+      <label>ভূমিকা</label>
+      <select id="newRole">
+        <option value="manager">ম্যানেজার</option>
+        <option value="sales">সেলসম্যান</option>
+      </select>
+    </div>
+    <div class="pin-display">
+      <div class="pin-label">অটো-জেনারেটেড PIN (কর্মচারীকে দিন)</div>
+      <div class="pin-value" id="generatedPin">------</div>
+    </div>
+    <div class="modal-btns">
+      <button class="modal-ok" onclick="confirmAddUser()">✅ যোগ করুন</button>
+      <button class="modal-cancel" onclick="closeAddModal()">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== USERS =====
+let users = [
+  {id:1, name:"করিম সাহেব", role:"owner", pin:"111111", avatar:"ক", joined:"১ জানুয়ারি ২০২৬"},
+  {id:2, name:"রহিম", role:"manager", pin:"222222", avatar:"র", joined:"১৫ জানুয়ারি ২০২৬"},
+  {id:3, name:"জামাল", role:"sales", pin:"333333", avatar:"জ", joined:"১ মার্চ ২০২৬"},
+];
+const MAX_USERS = 4;
+let currentUser = null;
+let newPinTemp = null;
+
+const roleLabels = {owner:"মালিক (Owner)", manager:"ম্যানেজার", sales:"সেলসম্যান"};
+const roleBadgeClass = {owner:"rb-owner", manager:"rb-manager", sales:"rb-sales"};
+const avatarClass = {owner:"ua-owner", manager:"ua-manager", sales:"ua-sales"};
+
+// Permissions
+const perms = {
+  owner:   {overview:true, sell:true, stock:true, report:true, users:true},
+  manager: {overview:true, sell:true, stock:true, report:false, users:false},
+  sales:   {overview:false, sell:true, stock:true, report:false, users:false},
+};
+
+const navDef = [
+  {id:"overview", icon:"📊", label:"Overview"},
+  {id:"sell",     icon:"💰", label:"বিক্রি এন্ট্রি"},
+  {id:"stock",    icon:"📦", label:"স্টক দেখুন"},
+  {id:"report",   icon:"📈", label:"রিপোর্ট"},
+  {id:"users",    icon:"👥", label:"User ম্যানেজমেন্ট"},
+];
+
+// ===== LOGIN =====
+function doLogin() {
+  const pin = document.getElementById('pinInput').value.trim();
+  const user = users.find(u => u.pin === pin);
+  if (!user) {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('pinInput').value = '';
+    return;
+  }
+  currentUser = user;
+  document.getElementById('loginErr').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  setupDashboard();
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('pinInput').value = '';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+}
+
+// quick login from demo badge
+function quickLogin(pin) {
+  document.getElementById('pinInput').value = pin;
+  doLogin();
+}
+
+// ===== DASHBOARD SETUP =====
+function setupDashboard() {
+  const u = currentUser;
+  // sidebar user card
+  const avc = document.getElementById('sbAvatar');
+  avc.textContent = u.avatar;
+  avc.className = 'user-avatar ' + avatarClass[u.role];
+  document.getElementById('sbName').textContent = u.name;
+  document.getElementById('sbRole').textContent = roleLabels[u.role];
+  const badge = document.getElementById('sbBadge');
+  badge.textContent = roleLabels[u.role];
+  badge.className = 'role-badge-small ' + roleBadgeClass[u.role];
+  document.getElementById('topUserName').textContent = u.name;
+
+  // nav
+  const p = perms[u.role];
+  const nav = document.getElementById('navMenu');
+  nav.innerHTML = navDef.map(n => {
+    const allowed = p[n.id];
+    return `<div class="nav-item ${allowed?'':'locked'}" onclick="${allowed?`showPane('${n.id}')`:'showLocked()'}">
+      <span class="nav-icon">${n.icon}</span>${n.label}
+      ${!allowed?'<span style="margin-left:auto;font-size:12px">🔒</span>':''}
+    </div>`;
+  }).join('');
+
+  // first pane
+  const firstAllowed = navDef.find(n => p[n.id]);
+  if (firstAllowed) showPane(firstAllowed.id);
+}
+
+function showPane(id) {
+  const p = perms[currentUser.role];
+  document.querySelectorAll('.pane').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('on'));
+
+  if (!p[id]) {
+    document.getElementById('pane-denied').classList.add('on');
+    return;
+  }
+
+  document.getElementById('pane-' + id).classList.add('on');
+  // highlight nav
+  const navItems = document.querySelectorAll('.nav-item');
+  navDef.forEach((n, i) => { if (n.id === id) navItems[i].classList.add('on'); });
+
+  // set subtitles
+  if (id === 'overview') {
+    const subtitles = {owner:"মালিক হিসেবে সব তথ্য দেখছেন", manager:"ম্যানেজার হিসেবে দেখছেন", sales:"আজকের বিক্রির সারসংক্ষেপ"};
+    document.getElementById('overviewSub').textContent = subtitles[currentUser.role] || '';
+  }
+  if (id === 'sell') {
+    document.getElementById('sellSub').textContent = `${currentUser.name} — আজকের এন্ট্রি`;
+  }
+  if (id === 'users') renderUserGrid();
+}
+
+function showLocked() {
+  toast('🔒 এই পেজ দেখার অনুমতি নেই');
+}
+
+// ===== USER MANAGEMENT =====
+function renderUserGrid() {
+  const grid = document.getElementById('userGrid');
+  const slotArea = document.getElementById('addSlotArea');
+  const count = users.length;
+  document.getElementById('slotCount').textContent = count + '/' + MAX_USERS;
+  document.getElementById('slotFill').style.width = (count / MAX_USERS * 100) + '%';
+
+  grid.innerHTML = users.map(u => {
+    const isOwner = u.role === 'owner';
+    const permsHtml = [
+      ['বিক্রি এন্ট্রি', true],
+      ['স্টক দেখা', true],
+      ['রিপোর্ট দেখা', u.role === 'owner'],
+      ['দাম পরিবর্তন', u.role !== 'sales'],
+      ['User ম্যানেজমেন্ট', u.role === 'owner'],
+    ].map(([label, allowed]) =>
+      `<div class="${allowed ? 'perm-yes' : 'perm-no'}">${allowed ? '✓' : '✗'} ${label}</div>`
+    ).join('');
+
+    return `<div class="ucard">
+      ${isOwner ? '<div class="owner-crown">👑</div>' : ''}
+      <div class="ucard-top">
+        <div class="ucard-avatar ${avatarClass[u.role]}">${u.avatar}</div>
+        <div>
+          <div class="ucard-name">${u.name}</div>
+          <div class="ucard-role">${roleLabels[u.role]}</div>
+          <span class="role-badge-small ${roleBadgeClass[u.role]}">${roleLabels[u.role]}</span>
+        </div>
+      </div>
+      <div class="ucard-pin">
+        <span>PIN: ${'•'.repeat(6)}</span>
+        <span style="color:#475569;font-size:10px">যোগ: ${u.joined}</span>
+      </div>
+      <div class="perm-list">${permsHtml}</div>
+      ${!isOwner ? `<div class="ucard-actions">
+        <button class="kick-btn" onclick="kickUser(${u.id})">🚪 বাদ দিন</button>
+        <button class="reset-btn" onclick="resetPin(${u.id})">🔑 PIN রিসেট</button>
+      </div>` : '<div style="font-size:11px;color:#475569;margin-top:10px;text-align:center">মালিক — বাদ দেওয়া যাবে না</div>'}
+    </div>`;
+  }).join('');
+
+  // slot
+  if (count < MAX_USERS) {
+    slotArea.innerHTML = `<div class="slot-card" onclick="openAddModal()">
+      <div class="slot-plus">➕</div>
+      <div class="slot-text">নতুন কর্মচারী যোগ করুন<br><span style="color:#475569">${MAX_USERS - count}টি স্লট বাকি আছে</span></div>
+    </div>`;
+  } else {
+    slotArea.innerHTML = `<div style="background:#431407;border:1px solid #92400e;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#fbbf24">
+      সর্বোচ্চ ${MAX_USERS} জন পূর্ণ হয়েছে। নতুন কাউকে যোগ করতে আগে একজনকে বাদ দিন।
+    </div>`;
+  }
+}
+
+function kickUser(id) {
+  const u = users.find(x => x.id === id);
+  if (!u || u.role === 'owner') return;
+  if (!confirm(`"${u.name}"কে বাদ দেবেন? তার PIN আর কাজ করবে না।`)) return;
+  users = users.filter(x => x.id !== id);
+  renderUserGrid();
+  toast(`✅ ${u.name}কে বাদ দেওয়া হয়েছে — তার অ্যাক্সেস বন্ধ`);
+}
+
+function resetPin(id) {
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+  const newPin = Math.floor(100000 + Math.random() * 900000).toString();
+  u.pin = newPin;
+  renderUserGrid();
+  toast(`🔑 ${u.name}-এর নতুন PIN: ${newPin}`);
+}
+
+function openAddModal() {
+  if (users.length >= MAX_USERS) { toast('সর্বোচ্চ ৪ জন পূর্ণ হয়েছে'); return; }
+  newPinTemp = Math.floor(100000 + Math.random() * 900000).toString();
+  document.getElementById('generatedPin').textContent = newPinTemp;
+  document.getElementById('newName').value = '';
+  document.getElementById('addModal').classList.add('on');
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('on');
+}
+
+function confirmAddUser() {
+  const name = document.getElementById('newName').value.trim();
+  const role = document.getElementById('newRole').value;
+  if (!name) { toast('নাম লিখুন'); return; }
+  const avatar = name.charAt(0).toUpperCase();
+  const today = new Date();
+  const bn = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  const joined = `${today.getDate()} ${bn[today.getMonth()]} ${today.getFullYear()}`;
+  const newId = Math.max(...users.map(u => u.id)) + 1;
+  users.push({id: newId, name, role, pin: newPinTemp, avatar, joined});
+  closeAddModal();
+  renderUserGrid();
+  toast(`✅ ${name} যোগ হয়েছে! PIN: ${newPinTemp} — তাকে দিন`);
+}
+
+// ===== UTILS =====
+function updateTime() {
+  document.getElementById('liveTime').textContent = new Date().toLocaleTimeString('bn-BD');
+}
+setInterval(updateTime, 1000); updateTime();
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// demo quick login buttons
+document.querySelector('.role-badges')?.remove();
+const hint = document.querySelector('.demo-hint');
+if (hint) {
+  const badges = document.createElement('div');
+  badges.className = 'role-badges';
+  badges.innerHTML = `
+    <div class="rbadge" onclick="quickLogin('111111')">👑 মালিক</div>
+    <div class="rbadge" onclick="quickLogin('222222')">🔵 ম্যানেজার</div>
+    <div class="rbadge" onclick="quickLogin('333333')">🟢 সেলসম্যান</div>`;
+  hint.after(badges);
+}
+</script>
+</body>
+</html>
